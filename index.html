@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>School Check AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">School Check AI</div>
+        <nav class="menu" id="menuNav">
+          <button class="menu-item active" data-view="dashboard">Dashboard</button>
+          <button class="menu-item" data-view="materials">Materials</button>
+          <button class="menu-item" data-view="schedule">Schedule</button>
+          <button class="menu-item" data-view="aiTutor">AI Tutor</button>
+          <button class="menu-item" data-view="feedback">Feedback</button>
+          <button class="menu-item" data-view="checklist">Checklist</button>
+          <button class="menu-item" data-view="settings">Settings</button>
+        </nav>
+      </aside>
+
+      <main class="main" id="mainContent">
+        <header class="topbar">
+          <h1 id="viewTitle">Dashboard</h1>
+          <p class="user-pill"><span id="userAvatarDisplay">🧑‍🎓</span> <span id="userNameDisplay">Kim Seo-yeon</span></p>
+        </header>
+
+        <section class="view active" id="view-dashboard">
+          <article class="hero-card">
+            <div>
+              <h2>안녕하세요, 서연님</h2>
+              <p>오늘 필요한 준비물과 다가오는 일정을 확인하고 AI 피드백까지 점검해보세요.</p>
+            </div>
+            <div class="hero-stats" id="heroStats"></div>
+          </article>
+
+          <div class="grid three" id="dashboardCards"></div>
+        </section>
+
+        <section class="view" id="view-materials">
+          <div class="split">
+            <article class="card">
+              <h3>준비물 등록</h3>
+              <form id="materialForm" class="form-grid">
+                <label>과목
+                  <input name="subject" placeholder="예: 과학" required />
+                </label>
+                <label>준비물
+                  <input name="name" placeholder="예: 그래핑 계산기" required />
+                </label>
+                <label>날짜
+                  <input type="date" name="dueDate" required />
+                </label>
+                <label>메모
+                  <input name="note" placeholder="선생님 요청사항" />
+                </label>
+                <div class="form-actions full">
+                  <button class="primary" id="materialSubmitBtn" type="submit">저장</button>
+                  <button class="secondary hidden" id="materialCancelBtn" type="button">취소</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card">
+              <h3>준비물 목록</h3>
+              <div class="toolbar">
+                <select id="materialSubjectFilter"></select>
+              </div>
+              <ul id="materialList" class="list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-schedule">
+          <div class="split">
+            <article class="card">
+              <h3>일정 등록</h3>
+              <form id="scheduleForm" class="form-grid">
+                <label>종류
+                  <select name="type" required>
+                    <option value="assignment">수행평가</option>
+                    <option value="exam">시험</option>
+                    <option value="material">준비물 체크</option>
+                  </select>
+                </label>
+                <label>과목
+                  <input name="subject" required />
+                </label>
+                <label>제목
+                  <input name="title" required />
+                </label>
+                <label>일시
+                  <input type="datetime-local" name="dateTime" required />
+                </label>
+                <label>메모
+                  <input name="note" />
+                </label>
+                <div class="form-actions full">
+                  <button class="primary" id="scheduleSubmitBtn" type="submit">저장</button>
+                  <button class="secondary hidden" id="scheduleCancelBtn" type="button">취소</button>
+                </div>
+              </form>
+
+              <button class="ghost" id="requestPermissionBtn">브라우저 알림 권한 요청</button>
+            </article>
+
+            <article class="card">
+              <h3>일정 목록</h3>
+              <div class="toolbar">
+                <button class="chip active" data-range="today">오늘</button>
+                <button class="chip" data-range="week">이번 주</button>
+                <button class="chip" data-range="all">전체</button>
+              </div>
+              <ul id="scheduleList" class="list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-aiTutor">
+          <article class="card">
+            <h3>예상 문제 답안 확인</h3>
+            <form id="practiceForm" class="form-grid">
+              <label>과목
+                <input name="subject" required />
+              </label>
+              <label class="full">문제
+                <textarea name="question" rows="3" required></textarea>
+              </label>
+              <label class="full">내 답안
+                <textarea name="studentAnswer" rows="4" required></textarea>
+              </label>
+              <label class="full">모범답안 또는 평가기준
+                <textarea name="referenceAnswer" rows="4" required></textarea>
+              </label>
+              <button class="primary" type="submit">AI 피드백 받기</button>
+            </form>
+          </article>
+
+          <article class="card" id="latestFeedbackCard">
+            <h3>최근 AI 피드백</h3>
+            <div id="latestFeedback" class="feedback-block empty">아직 피드백이 없습니다.</div>
+          </article>
+        </section>
+
+        <section class="view" id="view-feedback">
+          <article class="card">
+            <h3>AI 피드백 목록</h3>
+            <ul id="feedbackList" class="list"></ul>
+          </article>
+        </section>
+
+        <section class="view" id="view-checklist">
+          <div class="grid two" id="checklistPanels"></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <article class="card">
+            <h3>설정</h3>
+            <form id="profileNameForm" class="form-grid">
+              <label>프로필 아이콘
+                <select id="profileAvatarInput" name="profileAvatar" required>
+                  <option value="🧑‍🎓">🧑‍🎓 학생</option>
+                  <option value="👩">👩 기본</option>
+                  <option value="👨">👨 기본</option>
+                  <option value="😎">😎 자신감</option>
+                  <option value="🤓">🤓 집중</option>
+                  <option value="🌟">🌟 스타</option>
+                </select>
+              </label>
+              <label class="full">사용자 이름
+                <input id="profileNameInput" name="profileName" placeholder="이름을 입력하세요" maxlength="30" required />
+              </label>
+              <div class="form-actions full">
+                <button id="saveProfileNameBtn" class="primary" type="submit">이름 저장</button>
+              </div>
+            </form>
+            <p>데이터 초기화는 되돌릴 수 없습니다.</p>
+            <button id="resetDataBtn" class="danger">모든 데이터 초기화</button>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
